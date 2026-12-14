@@ -4,15 +4,18 @@ Statyczna, responsywna strona SoftMC hostowana przez GitHub Pages pod https://so
 
 ## Pliki
 
-- index.html — intro z wchodzącym zombiakiem, strona główna, tryby, ekipa i dynamiczna sekcja aktualności.
-- style-v2.css — tło świata, intro, animacje i panel.
+- index.html — intro z klikalnym zombiakiem, strona główna, tryby, ekipa i dynamiczna sekcja aktualności.
+- style-v2.css — tła świata i trybów, animacje, dopasowane przyciski i panel.
 - script-v2.js — wejście na stronę, spacerujący zombie, kopiowanie IP, status serwera i aktualności.
 - admin.html — logowanie, formularz ogłoszeń i upload screenów.
 - admin-v2.js — obsługa panelu.
 - supabase-setup.sql — osobne tabele i reguły bezpieczeństwa SoftMC.
 - supabase-config.js — publiczny Project URL oraz anon key; pola są celowo puste do czasu podłączenia.
 - assets/server-icon.png — ikona 64×64 z miniprofilu serwera.
-- assets/softmc-world-v2.png i assets/intro-zombie.png — grafiki strony.
+- assets/softmc-world-v2.png — szerokie tło strony.
+- assets/survival-plots.jpg, assets/anarchy-practice.jpg i assets/duels-ffa.jpg — osobne grafiki trybów.
+- assets/intro-zombie-walk-cycle.png — dwie klatki zombiaka do animacji ruchu nóg i rąk.
+- assets/intro-zombie.png — statyczna wersja zombiaka.
 - assets/softmc-profile.png — profil użyty w oprawie sklepu.
 
 ## Włączenie panelu

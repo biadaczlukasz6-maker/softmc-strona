@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style-v2.css?v=4">
+  <link rel="stylesheet" href="style-v2.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js?v=1" defer></script>
-  <script src="script-v2.js?v=4" defer></script>
+  <script src="script-v2.js?v=5" defer></script>
 </head>
 <body class="intro-locked">
   <a class="skip-link" href="#site-content">Pomiń intro</a>
@@ -34,17 +34,12 @@
       <p class="eyebrow"><span class="eyebrow-line"></span> ŚWIAT CZEKA NA ODKRYCIE</p>
       <h1>Jedno kliknięcie.<br><em>Cały nowy świat.</em></h1>
       <p>Za bramą czeka SoftMC. Zbuduj coś swojego, wejdź na arenę albo sprawdź, co kryje się po zmroku.</p>
-      <button class="enter-button" id="enter-world" type="button">
-        <span class="enter-icon">↗</span>
-        <span><small>GOTOWY?</small><strong>WEJDŹ DO GRY</strong></span>
-        <span class="enter-arrow">→</span>
-      </button>
-      <span class="entry-hint"><span class="hint-dot"></span> Kliknij przycisk lub zombiaka, aby przejść dalej</span>
+      <span class="entry-hint"><span class="hint-dot"></span> Kliknij samego zombiaka, aby wejść</span>
     </div>
 
     <button class="entry-zombie-button" id="entry-zombie-button" type="button" aria-label="Kliknij zombiaka, aby wejść na SoftMC">
-      <img class="entry-zombie" src="assets/intro-zombie.png" alt="">
-      <span class="zombie-speech">BUUU!</span>
+      <span class="entry-zombie" aria-hidden="true"></span>
+      <span class="zombie-speech">BUU!</span>
     </button>
 
     <div class="entry-bottom">
@@ -95,7 +90,7 @@
         </div>
         <div class="hero-scene-label"><span>SEKTOR 01</span><i></i><span>SOFTMC WORLD</span></div>
         <div class="hero-scroll"><span></span> PRZEWIŃ, ŻEBY ODKRYĆ WIĘCEJ</div>
-        <img class="hero-zombie" src="assets/intro-zombie.png" alt="" aria-hidden="true">
+        <div class="hero-zombie" aria-hidden="true"><span class="hero-zombie-sprite"></span><span class="hero-zombie-speech">BUU!</span></div>
         <div class="hero-vignette-bottom"></div>
       </section>
 
@@ -120,6 +115,7 @@
             <div class="world-card-meta"><span>03 / POJEDYNKI I FFA</span><span class="world-mark">VS</span></div>
             <div class="world-card-copy"><span class="world-label">WBIJAJ. WALCZ. WRACAJ PO WIĘCEJ.</span><h3>Duels <em>+</em><br>FFA</h3><p>Jeden na jednego albo każdy na każdego. Krótka runda i znowu jesteś w grze.</p><a class="world-link" href="#dolacz">Wchodzę do gry <span>↗</span></a></div>
           </article>
+          <span class="world-roamer" aria-hidden="true"><span class="world-roamer-sprite"></span><span class="roamer-speech">BUU!</span></span>
         </div>
       </section>
 

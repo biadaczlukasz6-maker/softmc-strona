@@ -4,7 +4,6 @@
 
   const entry = document.querySelector("#entry-screen");
   const shell = document.querySelector("#site-shell");
-  const enterButton = document.querySelector("#enter-world");
   const zombieButton = document.querySelector("#entry-zombie-button");
   const skipLink = document.querySelector(".skip-link");
   let entered = false;
@@ -23,7 +22,6 @@
     }, 900);
   }
 
-  enterButton?.addEventListener("click", enterSite);
   zombieButton?.addEventListener("click", enterSite);
   skipLink?.addEventListener("click", enterSite);
   document.addEventListener("keydown", (event) => {
