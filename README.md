@@ -1,26 +1,31 @@
-# SoftMC website
+# SoftMC — strona serwera
 
-Separate static website for `softmc.pl`; it does not replace or modify the DystryktMC site.
+Statyczna, responsywna strona SoftMC hostowana przez GitHub Pages pod https://softmc.pl. DystryktMC pozostaje osobnym projektem i stroną.
 
-## Contents
+## Pliki
 
-- `index.html` — landing page for Survival + Działki, Anarchia Practice, Duels and FFA.
-- `regulamin.html` — matching rules page.
-- `style.css`, `script.js` — responsive visual design and interactions.
-- `softmc-world.png` — custom generated hero background.
-- `CNAME` — GitHub Pages custom-domain declaration for `softmc.pl`.
+- index.html — intro z wchodzącym zombiakiem, strona główna, tryby, ekipa i dynamiczna sekcja aktualności.
+- style-v2.css — tło świata, intro, animacje i panel.
+- script-v2.js — wejście na stronę, spacerujący zombie, kopiowanie IP, status serwera i aktualności.
+- admin.html — logowanie, formularz ogłoszeń i upload screenów.
+- admin-v2.js — obsługa panelu.
+- supabase-setup.sql — osobne tabele i reguły bezpieczeństwa SoftMC.
+- supabase-config.js — publiczny Project URL oraz anon key; pola są celowo puste do czasu podłączenia.
+- assets/server-icon.png — ikona 64×64 z miniprofilu serwera.
+- assets/softmc-world-v2.png i assets/intro-zombie.png — grafiki strony.
+- assets/softmc-profile.png — profil użyty w oprawie sklepu.
 
-## Vishop
+## Włączenie panelu
 
-The main shop button links to `https://vishop.pl/shop/25803`. Mode-specific buttons use the links supplied for SoftMC:
+1. Utwórz osobny projekt Supabase dla SoftMC.
+2. Uruchom w nim cały plik supabase-setup.sql w SQL Editor.
+3. Dodaj konto właściciela przez Authentication → Users. W tabeli softmc_admins dopisz UUID tego konta, korzystając z zapytania z admin-setup.html.
+4. Wyłącz publiczną rejestrację kont.
+5. W supabase-config.js wpisz wyłącznie Project URL i anon/public key.
+6. Zapisz zmiany w repozytorium i otwórz https://softmc.pl/admin.html.
 
-- Survival + działki: `https://vishop.pl/shop/25803/server/24490`
-- Anarchia Practice: `https://vishop.pl/shop/25803/server/30242`
+Nie zapisuj w plikach service_role, klucza secret ani hasła do Supabase. Baza używa RLS: anonimowi goście mogą tylko odczytać publiczne wpisy i zdjęcia, a publikować, przesyłać i usuwać treści mogą jedynie zatwierdzeni administratorzy. Dane i pliki SoftMC mają własne tabele i bucket softmc-gallery.
 
-## Minecraft status and DNS
+## Publikacja strony
 
-The status pill checks `softmc.pl` through the public mcsrvstat.us API. For it to report online, the game's DNS records must resolve to the Minecraft host. The site domain uses GitHub Pages records, while Minecraft can use a separate `mc.softmc.pl` A record and `_minecraft._tcp.softmc.pl` SRV record. The SRV target and port must come from the Minecraft server host; do not point the web A records at the game server.
-
-## Publishing
-
-Publish this folder as its own GitHub Pages repository. Keep the existing DystryktMC repository and custom domain unchanged. Add GitHub Pages' current A/AAAA records for the apex domain and a `www` CNAME in home.pl, then enable HTTPS in the new repository's Pages settings. DNS records should be confirmed against GitHub Pages' current documentation before they are changed.
+GitHub Pages jest ustawiony na gałąź main, katalog główny root, domena softmc.pl. W DNS pozostaw rekord Minecraft SRV _minecraft._tcp.softmc.pl wskazujący pl11.icehost.pl, port 50084.

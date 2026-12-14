@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101a">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Podłączenie panelu — SoftMC</title>
+  <link rel="icon" type="image/png" href="assets/server-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style-v2.css?v=4">
+</head>
+<body class="admin-page">
+  <header class="site-header admin-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/server-icon.png" alt="" width="48" height="48"><span><strong>SOFT<span>MC</span></strong><small>BEZPIECZNE PODŁĄCZENIE</small></span></a><a class="admin-back" href="admin.html">← Wróć do panelu</a></div></header>
+  <main class="setup-content section-wrap">
+    <p class="eyebrow"><span class="eyebrow-line"></span> JEDNORAZOWA KONFIGURACJA</p>
+    <h1>Podłącz panel<br><em>SoftMC.</em></h1>
+    <p>GitHub Pages nie przechowuje haseł ani plików. Panel używa osobnego projektu Supabase do logowania, ogłoszeń i screenów. Te dane są oddzielone od DystryktMC.</p>
+    <section class="setup-step"><h2>01. Utwórz osobny projekt</h2><p>Wejdź na <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">supabase.com/dashboard</a>, utwórz bezpłatny projekt o nazwie SoftMC i zapisz hasło bazy prywatnie. Nie wysyłaj go w czacie i nie wpisuj do GitHuba.</p></section>
+    <section class="setup-step"><h2>02. Utwórz tabele i reguły dostępu</h2><p>W projekcie otwórz <strong>SQL Editor → New query</strong>. Wklej całą zawartość pliku <code>supabase-setup.sql</code> z repozytorium i uruchom. Skrypt tworzy tylko obiekty o nazwach <code>softmc_*</code> oraz bucket <code>softmc-gallery</code>.</p></section>
+    <section class="setup-step"><h2>03. Utwórz konto właściciela</h2><p>W <strong>Authentication → Users</strong> dodaj swoje konto. Następnie skopiuj jego UUID i w SQL Editor uruchom zapytanie, wstawiając ten UUID:</p><pre><code>insert into public.softmc_admins (user_id)
+values ('UUID-TWOJEGO-KONTA');</code></pre><p>Wyłącz publiczną rejestrację nowych użytkowników w ustawieniach Authentication. Dostęp dostają wyłącznie konta dodane do <code>softmc_admins</code>.</p></section>
+    <section class="setup-step"><h2>04. Podłącz publiczny klucz do strony</h2><p>W <strong>Project Settings → API</strong> skopiuj <strong>Project URL</strong> oraz <strong>anon/public key</strong>. Wpisz je w <code>supabase-config.js</code> i zapisz zmianę w repozytorium.</p><p>Do pliku strony wolno trafić wyłącznie klucz <code>anon</code>/<code>publishable</code>. Nigdy nie umieszczaj tam <code>service_role</code>, klucza <code>secret</code> ani hasła.</p></section>
+    <section class="setup-step"><h2>05. Zaloguj się do panelu</h2><p>Po opublikowaniu konfiguracji otwórz <code>https://softmc.pl/admin.html</code>. Ogłoszenia i screeny z panelu pojawią się w sekcji Aktualności na dole strony.</p></section>
+    <a class="button button-outline" href="admin.html">Przejdź do panelu <span>↗</span></a>
+  </main>
+  <footer class="site-footer admin-footer"><div class="footer-bottom section-wrap"><span>SoftMC.pl © 2026</span><span>Publiczny dostęp jest tylko do odczytu.</span><a href="index.html">Strona główna</a></div></footer>
+</body>
+</html>
