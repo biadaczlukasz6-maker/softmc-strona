@@ -7,7 +7,7 @@ Separate static website for `softmc.pl`; it does not replace or modify the Dystr
 - `index.html` — landing page for Survival + Działki, Anarchia Practice, Duels and FFA.
 - `regulamin.html` — matching rules page.
 - `style.css`, `script.js` — responsive visual design and interactions.
-- `assets/softmc-world.png` — custom generated hero background.
+- `softmc-world.png` — custom generated hero background.
 - `CNAME` — GitHub Pages custom-domain declaration for `softmc.pl`.
 
 ## Vishop
