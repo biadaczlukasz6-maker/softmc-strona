@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07101a">
+  <meta name="theme-color" content="#10251d">
   <meta name="description" content="SoftMC — wejdź do świata Survivalu z działkami, Anarchii Practice, Duels i FFA.">
   <title>SoftMC — Wejdź do swojego świata</title>
   <link rel="icon" type="image/png" href="assets/server-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style-v2.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style-v2.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js?v=1" defer></script>
-  <script src="script-v2.js?v=5" defer></script>
+  <script src="script-v2.js?v=6" defer></script>
 </head>
 <body class="intro-locked">
   <a class="skip-link" href="#site-content">Pomiń intro</a>
@@ -27,29 +27,33 @@
         <img src="assets/server-icon.png" alt="" width="56" height="56">
         <span><strong>SOFT<span>MC</span></strong><small>TWÓJ SERWER. TWOJA PRZYGODA.</small></span>
       </a>
-      <span class="entry-coordinates"><i></i> PRZETRWAJ NOC. ZBUDUJ LEGENDĘ.</span>
+      <span class="entry-coordinates"><i></i> MAGICZNA KRAINA SOFTMC</span>
     </div>
 
     <div class="entry-copy">
       <p class="eyebrow"><span class="eyebrow-line"></span> ŚWIAT CZEKA NA ODKRYCIE</p>
-      <h1>Jedno kliknięcie.<br><em>Cały nowy świat.</em></h1>
-      <p>Za bramą czeka SoftMC. Zbuduj coś swojego, wejdź na arenę albo sprawdź, co kryje się po zmroku.</p>
-      <span class="entry-hint"><span class="hint-dot"></span> Kliknij samego zombiaka, aby wejść</span>
+      <h1>Otwórz bramę<br>do <em>SoftMC</em></h1>
+      <p>Między koronami drzew czeka nowa przygoda. Zajrzyj do zaczarowanej krainy, zbuduj swój dom i znajdź ekipę.</p>
+      <span class="entry-hint"><span class="hint-dot"></span> Dotknij portalu i ruszaj w drogę</span>
+      <button class="entry-open-button" id="entry-open-button" type="button">
+        <span class="entry-button-flower" aria-hidden="true">✿</span>
+        <span class="entry-button-label">Wejdź na stronę</span>
+        <span class="entry-button-arrow" aria-hidden="true">↗</span>
+      </button>
+      <span class="entry-note">Kliknij, a magiczny ogród otworzy się przed Tobą</span>
     </div>
 
-    <button class="entry-zombie-button" id="entry-zombie-button" type="button" aria-label="Kliknij zombiaka, aby wejść na SoftMC">
-      <span class="entry-zombie" aria-hidden="true"></span>
-      <span class="zombie-speech">BUU!</span>
-    </button>
+    <img class="entry-axolotl" src="assets/softmc-axolotl.png" alt="Różowy axolotl, przewodnik po magicznym świecie SoftMC">
+    <div class="flower-burst" id="flower-burst" aria-hidden="true"></div>
 
     <div class="entry-bottom">
-      <span>SOFTMC.PL <i>✳</i> JAVA</span>
-      <span>PRZYGODA ZACZYNA SIĘ PO DRUGIEJ STRONIE</span>
-      <span class="entry-scroll">01 <b></b> ENTER</span>
+      <span>SOFTMC.PL <i>✿</i> JAVA</span>
+      <span>WŚRÓD DRZEW ZACZYNA SIĘ TWOJA PRZYGODA</span>
+      <span class="entry-scroll">✧ <b></b> ZAPRASZAMY</span>
     </div>
   </section>
 
-  <div class="site-shell" id="site-shell" aria-hidden="true">
+  <div class="site-shell" id="site-shell" aria-hidden="false">
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="#start" aria-label="SoftMC, strona główna">
@@ -90,7 +94,10 @@
         </div>
         <div class="hero-scene-label"><span>SEKTOR 01</span><i></i><span>SOFTMC WORLD</span></div>
         <div class="hero-scroll"><span></span> PRZEWIŃ, ŻEBY ODKRYĆ WIĘCEJ</div>
-        <div class="hero-zombie" aria-hidden="true"><span class="hero-zombie-sprite"></span><span class="hero-zombie-speech">BUU!</span></div>
+        <figure class="hero-axolotl" aria-label="Axolotl przewodnik SoftMC">
+          <img src="assets/softmc-axolotl.png" alt="Różowy i turkusowy axolotl z magicznej krainy SoftMC" width="880" height="440">
+          <figcaption><span>✦</span> Twój przewodnik po SoftMC</figcaption>
+        </figure>
         <div class="hero-vignette-bottom"></div>
       </section>
 
@@ -115,7 +122,6 @@
             <div class="world-card-meta"><span>03 / POJEDYNKI I FFA</span><span class="world-mark">VS</span></div>
             <div class="world-card-copy"><span class="world-label">WBIJAJ. WALCZ. WRACAJ PO WIĘCEJ.</span><h3>Duels <em>+</em><br>FFA</h3><p>Jeden na jednego albo każdy na każdego. Krótka runda i znowu jesteś w grze.</p><a class="world-link" href="#dolacz">Wchodzę do gry <span>↗</span></a></div>
           </article>
-          <span class="world-roamer" aria-hidden="true"><span class="world-roamer-sprite"></span><span class="roamer-speech">BUU!</span></span>
         </div>
       </section>
 
@@ -159,7 +165,7 @@
             <a href="https://vishop.pl/shop/25803/server/24490" target="_blank" rel="noopener noreferrer"><span class="choice-index">01</span><span><small>VISHOP / SURVIVAL</small><strong>Survival + działki</strong></span><b>↗</b></a>
             <a href="https://vishop.pl/shop/25803/server/30242" target="_blank" rel="noopener noreferrer"><span class="choice-index">02</span><span><small>VISHOP / ANARCHIA</small><strong>Anarchia Practice</strong></span><b>↗</b></a>
           </div>
-          <img class="store-mascot" src="assets/softmc-profile.png" alt="" loading="lazy">
+          <img class="store-mascot" src="assets/softmc-axolotl.png" alt="" loading="lazy">
         </div>
       </section>
 

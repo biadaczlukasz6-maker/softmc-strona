@@ -4,9 +4,11 @@
 
   const entry = document.querySelector("#entry-screen");
   const shell = document.querySelector("#site-shell");
-  const zombieButton = document.querySelector("#entry-zombie-button");
+  const entryButton = document.querySelector("#entry-open-button");
+  const flowerBurst = document.querySelector("#flower-burst");
   const skipLink = document.querySelector(".skip-link");
   let entered = false;
+  let opening = false;
 
   function enterSite(event) {
     if (event) event.preventDefault();
@@ -22,7 +24,44 @@
     }, 900);
   }
 
-  zombieButton?.addEventListener("click", enterSite);
+  function bloomAndEnter() {
+    if (opening || entered || !entry || !entryButton || !flowerBurst) return;
+    opening = true;
+    entryButton.disabled = true;
+    entryButton.querySelector(".entry-button-label").textContent = "Witaj w SoftMC";
+    entry.classList.add("is-blooming");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      enterSite();
+      return;
+    }
+
+    const bounds = entryButton.getBoundingClientRect();
+    const flowers = ["✿", "❀", "✾", "❋", "✽", "✧", "❁"];
+    const flowerHues = [326, 344, 44, 58, 145, 169, 190, 276];
+    const amount = 54;
+    for (let index = 0; index < amount; index += 1) {
+      const particle = document.createElement("span");
+      const angle = (Math.PI * 2 * index / amount) + (Math.random() - 0.5) * 0.55;
+      const distance = 110 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.53;
+      particle.className = "flower-particle";
+      particle.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+      particle.style.left = `${bounds.left + bounds.width / 2}px`;
+      particle.style.top = `${bounds.top + bounds.height / 2}px`;
+      particle.style.setProperty("--flower-x", `${Math.cos(angle) * distance}px`);
+      particle.style.setProperty("--flower-y", `${Math.sin(angle) * distance}px`);
+      particle.style.setProperty("--flower-turn", `${Math.round(Math.random() * 900 - 450)}deg`);
+      particle.style.setProperty("--flower-size", `${13 + Math.random() * 23}px`);
+      particle.style.setProperty("--flower-delay", `${Math.random() * 150}ms`);
+      particle.style.setProperty("--flower-hue", `${flowerHues[Math.floor(Math.random() * flowerHues.length)]}deg`);
+      flowerBurst.append(particle);
+      window.setTimeout(() => particle.remove(), 1500);
+    }
+
+    window.setTimeout(enterSite, 1120);
+  }
+
+  entryButton?.addEventListener("click", bloomAndEnter);
   skipLink?.addEventListener("click", enterSite);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && entry && !entered) enterSite(event);
