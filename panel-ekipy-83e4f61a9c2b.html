@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251d">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="description" content="Prywatny panel ekipy SoftMC.">
+  <title>Panel ekipy — SoftMC</title>
+  <link rel="icon" type="image/png" href="assets/server-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style-v2.css?v=7">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js?v=1" defer></script>
+  <script src="admin-v2.js?v=2" defer></script>
+</head>
+<body class="admin-page">
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header admin-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><img src="assets/server-icon.png" alt="" width="48" height="48"><span><strong>SOFT<span>MC</span></strong><small>PANEL EKIPY</small></span></a>
+      <a class="admin-back" href="index.html">← Wróć na stronę</a>
+    </div>
+  </header>
+
+  <main class="admin-main" id="main">
+    <section class="admin-heading">
+      <div><p class="eyebrow"><span class="eyebrow-line"></span> CENTRUM EKIPY</p><h1>Panel <em>SoftMC.</em></h1><p>Dodaj ogłoszenie lub screen. Po publikacji pojawi się na dole strony dla wszystkich graczy.</p></div>
+      <div class="admin-connection" id="connection-status" data-state="loading"><span></span><strong>Sprawdzam połączenie</strong></div>
+    </section>
+
+    <section class="admin-alert" id="config-alert" hidden>
+      <span class="alert-icon">⌁</span>
+      <div><strong>Panel czeka na osobną bazę SoftMC</strong><p>Najpierw skonfiguruj bezpłatny projekt Supabase. Instrukcja tworzy oddzielne tabele i osobny magazyn zdjęć SoftMC — nie dotyka strony DystryktMC.</p><a href="admin-setup.html">Otwórz instrukcję podłączenia ↗</a></div>
+    </section>
+
+    <section class="admin-card admin-login" id="login-view" hidden>
+      <span class="admin-kicker">DOSTĘP TYLKO DLA EKIPY</span>
+      <h2>Zaloguj się do panelu.</h2>
+      <p>Dostęp mają wyłącznie konta dodane przez właściciela. Po haśle wymagany jest też kod 2FA.</p>
+      <form class="admin-form" id="login-form">
+        <label for="login-email">Adres e-mail</label><input id="login-email" name="email" type="email" autocomplete="username" placeholder="Twój adres e-mail" required>
+        <label for="login-password">Hasło</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Twoje hasło" required>
+        <button class="admin-submit" type="submit">Zaloguj się <span aria-hidden="true">↗</span></button>
+        <p class="admin-message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="admin-card admin-login mfa-card" id="mfa-enroll-view" hidden>
+      <span class="admin-kicker">DODATKOWE ZABEZPIECZENIE</span>
+      <h2>Włącz logowanie 2FA.</h2>
+      <p>Zeskanuj kod w aplikacji uwierzytelniającej, a potem wpisz wygenerowany kod. Bez 2FA panel nie otworzy danych ani narzędzi.</p>
+      <img class="mfa-qr" id="mfa-qr" alt="Kod QR do dodania SoftMC do aplikacji uwierzytelniającej">
+      <p class="mfa-secret-label">Jeśli nie możesz zeskanować kodu, wpisz ten klucz ręcznie:</p>
+      <code class="mfa-secret" id="mfa-secret"></code>
+      <form class="admin-form" id="mfa-enroll-form">
+        <label for="mfa-enroll-code">Sześciocyfrowy kod z aplikacji</label>
+        <input id="mfa-enroll-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <button class="admin-submit" type="submit">Włącz 2FA</button>
+        <p class="admin-message" id="mfa-enroll-message" role="status" aria-live="polite"></p>
+      </form>
+      <button class="admin-logout" type="button" data-mfa-logout>Wyloguj</button>
+    </section>
+
+    <section class="admin-card admin-login mfa-card" id="mfa-challenge-view" hidden>
+      <span class="admin-kicker">POTWIERDŹ TOŻSAMOŚĆ</span>
+      <h2>Wpisz kod 2FA.</h2>
+      <p>Otwórz swoją aplikację uwierzytelniającą i wpisz aktualny kod, aby wejść do panelu.</p>
+      <form class="admin-form" id="mfa-challenge-form">
+        <label for="mfa-challenge-code">Sześciocyfrowy kod</label>
+        <input id="mfa-challenge-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <button class="admin-submit" type="submit">Potwierdź i otwórz panel</button>
+        <p class="admin-message" id="mfa-challenge-message" role="status" aria-live="polite"></p>
+      </form>
+      <button class="admin-logout" type="button" data-mfa-logout>Wyloguj</button>
+    </section>
+
+    <section class="admin-dashboard" id="dashboard-view" hidden>
+      <div class="admin-welcome"><div><span class="admin-kicker">TABLICA SERWERA</span><h2>Zarządzaj tym, co widzą gracze.</h2></div><button class="admin-logout" id="logout-button" type="button">Wyloguj</button></div>
+      <div class="admin-stats">
+        <div class="admin-stat"><span>OPUBLIKOWANE OGŁOSZENIA</span><strong id="stat-announcements">0</strong></div>
+        <div class="admin-stat"><span>SCREENY W GALERII</span><strong id="stat-photos">0</strong></div>
+      </div>
+      <div class="admin-workspace">
+        <section class="admin-card">
+          <span class="admin-kicker">CO NOWEGO NA SOFTMC?</span><h3>Dodaj ogłoszenie</h3>
+          <form class="admin-form" id="announcement-form">
+            <label for="announcement-title">Tytuł</label><input id="announcement-title" name="title" type="text" maxlength="90" placeholder="np. Nowa aktualizacja trybu Survival" required>
+            <div class="form-pair"><div><label for="announcement-category">Rodzaj wpisu</label><select id="announcement-category" name="category"><option>Aktualizacja</option><option>Wydarzenie</option><option>Ważne</option><option>Nowość</option></select></div><label class="publish-row"><input id="announcement-published" name="published" type="checkbox" checked> Opublikuj od razu</label></div>
+            <label for="announcement-body">Treść</label><textarea id="announcement-body" name="body" maxlength="1200" placeholder="Napisz graczom, co się zmieniło…" required></textarea>
+            <button class="admin-submit" id="announcement-submit" type="submit">Opublikuj ogłoszenie</button>
+            <p class="admin-message" id="announcement-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="admin-card">
+          <span class="admin-kicker">KADRY Z GRY</span><h3>Dodaj screen</h3>
+          <form class="admin-form" id="photo-form">
+            <label class="upload-box" for="photo-file"><strong>Wybierz screen z urządzenia</strong><span class="upload-hint">JPG, PNG lub WebP • maksymalnie 8 MB</span><input id="photo-file" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><span class="upload-hint" id="selected-file">Nie wybrano pliku</span></label>
+            <label for="photo-caption">Podpis zdjęcia <span class="upload-hint">opcjonalnie</span></label><input id="photo-caption" name="caption" type="text" maxlength="100" placeholder="np. Wieczór na Survivalu">
+            <button class="admin-submit" type="submit">Dodaj screen do strony</button>
+            <p class="admin-message" id="photo-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+
+      <div class="admin-lists">
+        <section class="admin-list-card"><span class="admin-kicker">OGŁOSZENIA I AKTUALIZACJE</span><h3>Ostatnie wpisy</h3><div class="managed-list" id="managed-announcements"><p class="admin-empty">Wczytuję wpisy…</p></div></section>
+        <section class="admin-list-card"><span class="admin-kicker">GALERIA SERWERA</span><h3>Dodane screeny</h3><div class="managed-gallery" id="managed-gallery"><p class="admin-empty">Wczytuję screeny…</p></div></section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer admin-footer"><div class="footer-bottom section-wrap"><span>SoftMC.pl © 2026</span><span>Treści SoftMC są przechowywane osobno.</span><a href="index.html">Wróć na stronę</a></div></footer>
+</body>
+</html>

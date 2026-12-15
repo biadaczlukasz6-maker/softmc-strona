@@ -41,12 +41,17 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1
-    from public.softmc_admins
-    where user_id = (select auth.uid())
-  );
+  select
+    (select auth.jwt() ->> 'aal') = 'aal2'
+    and exists (
+      select 1
+      from public.softmc_admins
+      where user_id = (select auth.uid())
+    );
 $$;
+
+revoke all on function public.softmc_is_admin() from public, anon;
+grant execute on function public.softmc_is_admin() to authenticated;
 
 alter table public.softmc_admins enable row level security;
 alter table public.softmc_announcements enable row level security;
@@ -102,7 +107,6 @@ grant select on public.softmc_announcements, public.softmc_gallery to anon, auth
 grant insert, update, delete on public.softmc_announcements to authenticated;
 grant insert, delete on public.softmc_gallery to authenticated;
 grant select on public.softmc_admins to authenticated;
-grant execute on function public.softmc_is_admin() to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

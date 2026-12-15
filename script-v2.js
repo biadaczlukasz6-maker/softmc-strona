@@ -44,21 +44,25 @@
       const particle = document.createElement("span");
       const angle = (Math.PI * 2 * index / amount) + (Math.random() - 0.5) * 0.55;
       const distance = 110 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.53;
+      const turn = Math.round(Math.random() * 900 - 450);
       particle.className = "flower-particle";
       particle.textContent = flowers[Math.floor(Math.random() * flowers.length)];
       particle.style.left = `${bounds.left + bounds.width / 2}px`;
       particle.style.top = `${bounds.top + bounds.height / 2}px`;
       particle.style.setProperty("--flower-x", `${Math.cos(angle) * distance}px`);
       particle.style.setProperty("--flower-y", `${Math.sin(angle) * distance}px`);
-      particle.style.setProperty("--flower-turn", `${Math.round(Math.random() * 900 - 450)}deg`);
-      particle.style.setProperty("--flower-size", `${13 + Math.random() * 23}px`);
+      particle.style.setProperty("--flower-mid-x", `${Math.cos(angle) * distance * 0.48}px`);
+      particle.style.setProperty("--flower-mid-y", `${Math.sin(angle) * distance * 0.48}px`);
+      particle.style.setProperty("--flower-turn", `${turn}deg`);
+      particle.style.setProperty("--flower-mid-turn", `${turn * 0.45}deg`);
+      particle.style.setProperty("--flower-size", `${22 + Math.random() * 18}px`);
       particle.style.setProperty("--flower-delay", `${Math.random() * 150}ms`);
       particle.style.setProperty("--flower-hue", `${flowerHues[Math.floor(Math.random() * flowerHues.length)]}deg`);
       flowerBurst.append(particle);
-      window.setTimeout(() => particle.remove(), 1500);
+      window.setTimeout(() => particle.remove(), 1750);
     }
 
-    window.setTimeout(enterSite, 1120);
+    window.setTimeout(enterSite, 1370);
   }
 
   entryButton?.addEventListener("click", bloomAndEnter);
@@ -225,10 +229,6 @@
     const note = document.createElement("div");
     note.className = "news-note";
     note.append(textNode("span", "", "Treści dodaje administracja SoftMC."));
-    const link = document.createElement("a");
-    link.href = "admin.html";
-    link.textContent = "Panel ekipy ↗";
-    note.append(link);
     return note;
   }
 

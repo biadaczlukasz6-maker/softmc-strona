@@ -1,14 +1,14 @@
 # Podłączenie panelu SoftMC
 
-Panel /admin.html używa Supabase Auth, Postgres i Storage. Nie przechowuje haseł w kodzie strony. Uprawnienia do zapisu wymuszają polityki Row Level Security z supabase-setup.sql.
+Panel ekipy korzysta z osobnego projektu Supabase. Hasła nie są zapisane w kodzie strony. Operacje administracyjne chronią równocześnie lista `softmc_admins`, włączone RLS i wymagane 2FA. Sesja panelu istnieje tylko w pamięci bieżącej karty.
 
-1. Utwórz osobny bezpłatny projekt Supabase dla SoftMC.
-2. Uruchom całą zawartość supabase-setup.sql w SQL Editor.
-3. W Authentication → Users utwórz konto właściciela.
-4. Skopiuj UUID tego konta. Uruchom w SQL Editor:
-   insert into public.softmc_admins (user_id) values ('UUID-TWOJEGO-KONTA');
-5. Wyłącz publiczne rejestrowanie nowych użytkowników.
-6. W Project Settings → API skopiuj Project URL i anon/public key. Wpisz je do supabase-config.js. Nie używaj service_role ani secret key.
-7. Zapisz plik w repozytorium. Zaloguj się na https://softmc.pl/admin.html.
+1. Utwórz osobny projekt Supabase dla SoftMC.
+2. Uruchom całą zawartość `supabase-setup.sql` w SQL Editor. Przy istniejącym projekcie uruchom zaktualizowany skrypt ponownie, żeby wymusić 2FA w funkcji dostępu.
+3. W Authentication → Users utwórz konto właściciela i dodaj jego UUID do `public.softmc_admins`:
+   `insert into public.softmc_admins (user_id) values ('UUID-TWOJEGO-KONTA');`
+4. Wyłącz publiczną rejestrację nowych użytkowników. Konta ekipy twórz ręcznie i dopisuj do `softmc_admins` tylko wtedy, gdy dana osoba ma mieć dostęp.
+5. W Project Settings → API skopiuj Project URL i anon/public key. Wpisz je do `supabase-config.js`. Nigdy nie używaj klucza `service_role`, `secret` ani hasła do bazy.
+6. Właściciel powinien zalogować się ze swojego zaufanego urządzenia i od razu skonfigurować aplikację uwierzytelniającą. Każde następne logowanie wymaga kodu 2FA. Nie wysyłaj nikomu hasła ani klucza z aplikacji.
+7. Zachowaj bezpośredni adres panelu prywatnie. Na publicznej stronie nie ma linku do panelu. Sam adres nie jest zabezpieczeniem — dostęp nadal wymaga hasła, konta na allowliście i 2FA.
 
-W panelu można publikować ogłoszenia oraz wysyłać JPG, PNG i WebP do 8 MB. Opublikowane treści i screeny pojawiają się w sekcji Aktualności na dole strony. Baza, tabele oraz magazyn softmc-gallery są odrębne od DystryktMC.
+Ogłoszenia i screeny są przechowywane osobno od DystryktMC. Publicznie można odczytać tylko opublikowane wpisy i zdjęcia; dodawanie, zmiana i usuwanie wymagają zalogowanego administratora z 2FA.

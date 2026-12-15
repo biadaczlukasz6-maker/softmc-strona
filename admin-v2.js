@@ -7,6 +7,19 @@
   const dashboard = document.querySelector("#dashboard-view");
   const loginForm = document.querySelector("#login-form");
   const loginMessage = document.querySelector("#login-message");
+  const mfaEnrollView = document.querySelector("#mfa-enroll-view");
+  const mfaChallengeView = document.querySelector("#mfa-challenge-view");
+  const mfaEnrollForm = document.querySelector("#mfa-enroll-form");
+  const mfaChallengeForm = document.querySelector("#mfa-challenge-form");
+  const mfaEnrollMessage = document.querySelector("#mfa-enroll-message");
+  const mfaChallengeMessage = document.querySelector("#mfa-challenge-message");
+  const mfaQr = document.querySelector("#mfa-qr");
+  const mfaSecret = document.querySelector("#mfa-secret");
+  const protectedViews = [loginView, mfaEnrollView, mfaChallengeView, dashboard].filter(Boolean);
+  let currentAdminId = null;
+  let enrollmentFactorId = "";
+  let challengeFactorId = "";
+  let pendingChallengeId = "";
 
   function setConnection(state, label) {
     if (!connection) return;
@@ -32,6 +45,9 @@
       delete button.dataset.label;
     }
   }
+  function showView(view) {
+    protectedViews.forEach((item) => { item.hidden = item !== view; });
+  }
   function emptyRow(target, text) {
     const element = document.createElement("p");
     element.className = "admin-empty";
@@ -49,15 +65,13 @@
   }
 
   const client = window.supabase.createClient(config.url, config.anonKey, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
   });
   const announcementsList = document.querySelector("#managed-announcements");
   const galleryList = document.querySelector("#managed-gallery");
   const announcementForm = document.querySelector("#announcement-form");
   const photoForm = document.querySelector("#photo-form");
   const fileInput = document.querySelector("#photo-file");
-  let currentAdminId = null;
-
   async function isAdmin(user) {
     if (!user?.id) return false;
     const result = await client.from("softmc_admins").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -65,37 +79,83 @@
     return Boolean(result.data);
   }
 
+  async function beginMfaEnrollment() {
+    const factors = await client.auth.mfa.listFactors();
+    if (factors.error) throw factors.error;
+    for (const factor of (factors.data?.totp || []).filter((item) => item.status !== "verified")) {
+      const removed = await client.auth.mfa.unenroll({ factorId: factor.id });
+      if (removed.error) throw removed.error;
+    }
+    const enrolled = await client.auth.mfa.enroll({ factorType: "totp", friendlyName: "SoftMC panel" });
+    if (enrolled.error) throw enrolled.error;
+    enrollmentFactorId = enrolled.data.id;
+    if (mfaQr) {
+      mfaQr.src = enrolled.data.totp.qr_code;
+      mfaQr.alt = "Kod QR do dodania SoftMC do aplikacji uwierzytelniającej";
+    }
+    if (mfaSecret) mfaSecret.textContent = enrolled.data.totp.secret;
+    showView(mfaEnrollView);
+    setConnection("loading", "Wymagane włączenie 2FA");
+  }
+
+  async function beginMfaChallenge(factor) {
+    const challenge = await client.auth.mfa.challenge({ factorId: factor.id });
+    if (challenge.error) throw challenge.error;
+    challengeFactorId = factor.id;
+    pendingChallengeId = challenge.data.id;
+    showView(mfaChallengeView);
+    setConnection("loading", "Oczekuję na kod 2FA");
+  }
+
   async function showSession(session) {
     if (!session?.user) {
       currentAdminId = null;
-      if (loginView) loginView.hidden = false;
-      if (dashboard) dashboard.hidden = true;
+      enrollmentFactorId = "";
+      challengeFactorId = "";
+      pendingChallengeId = "";
+      if (configAlert) configAlert.hidden = true;
+      showView(loginView);
       setConnection("online", "Połączono z Supabase");
       return;
     }
+    currentAdminId = null;
+    showView(null);
     setConnection("loading", "Sprawdzam dostęp");
     try {
       if (!(await isAdmin(session.user))) {
         await client.auth.signOut();
-        currentAdminId = null;
-        if (loginView) loginView.hidden = false;
-        if (dashboard) dashboard.hidden = true;
+        showView(loginView);
         setConnection("online", "Połączono z Supabase");
-        setMessage(loginMessage, "To konto nie ma dostępu do panelu SoftMC. Poproś właściciela o dodanie go do listy administracji.", "error");
+        setMessage(loginMessage, "To konto nie ma dostępu do panelu SoftMC. Właściciel musi dodać je do listy administracji.", "error");
         return;
       }
-      currentAdminId = session.user.id;
-      if (loginView) loginView.hidden = true;
-      if (configAlert) configAlert.hidden = true;
-      if (dashboard) dashboard.hidden = false;
-      setConnection("online", "Panel zabezpieczony");
-      await refreshAll();
+
+      const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error) throw assurance.error;
+      if (assurance.data.currentLevel === "aal2") {
+        currentAdminId = session.user.id;
+        if (configAlert) configAlert.hidden = true;
+        showView(dashboard);
+        setConnection("online", "Panel zabezpieczony 2FA");
+        await refreshAll();
+        return;
+      }
+
+      if (assurance.data.nextLevel === "aal2") {
+        const factors = await client.auth.mfa.listFactors();
+        if (factors.error) throw factors.error;
+        const verifiedFactor = (factors.data?.totp || []).find((item) => item.status === "verified");
+        if (verifiedFactor) {
+          await beginMfaChallenge(verifiedFactor);
+          return;
+        }
+      }
+      await beginMfaEnrollment();
     } catch {
       currentAdminId = null;
-      if (loginView) loginView.hidden = false;
-      if (dashboard) dashboard.hidden = true;
-      setConnection("offline", "Nie udało się sprawdzić dostępu");
-      setMessage(loginMessage, "Nie udało się sprawdzić uprawnień. Zweryfikuj tabele i polityki RLS w Supabase.", "error");
+      showView(loginView);
+      setConnection("offline", "Nie udało się potwierdzić dostępu");
+      setMessage(loginMessage, "Nie udało się sprawdzić uprawnień lub skonfigurować 2FA. Sprawdź tabele i ustawienia MFA w Supabase.", "error");
     }
   }
 
@@ -192,6 +252,70 @@
     setMessage(loginMessage, "Zalogowano. Sprawdzam uprawnienia…", "success");
     await showSession(result.data.session);
   });
+
+  async function finishMfaStep(factorId, challengeId, code, form, messageTarget) {
+    setMessage(messageTarget, "", "");
+    const digits = String(code || "").replace(/\D/g, "");
+    if (!/^\d{6}$/.test(digits)) {
+      setMessage(messageTarget, "Wpisz sześciocyfrowy kod z aplikacji uwierzytelniającej.", "error");
+      return;
+    }
+    busy(form, true, "Sprawdzam kod…");
+    try {
+      const verified = await client.auth.mfa.verify({ factorId, challengeId, code: digits });
+      if (verified.error) {
+        setMessage(messageTarget, "Kod jest nieprawidłowy albo wygasł. Sprawdź aplikację i spróbuj ponownie.", "error");
+        return;
+      }
+      const current = await client.auth.getSession();
+      if (current.error) throw current.error;
+      await showSession(current.data.session);
+    } catch {
+      setMessage(messageTarget, "Nie udało się potwierdzić kodu. Spróbuj ponownie.", "error");
+    } finally {
+      busy(form, false);
+    }
+  }
+
+  mfaEnrollForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = new FormData(mfaEnrollForm).get("code");
+    setMessage(mfaEnrollMessage, "", "");
+    if (!enrollmentFactorId) {
+      setMessage(mfaEnrollMessage, "Odśwież stronę i zaloguj się ponownie, aby rozpocząć konfigurację 2FA.", "error");
+      return;
+    }
+    try {
+      const challenge = await client.auth.mfa.challenge({ factorId: enrollmentFactorId });
+      if (challenge.error) throw challenge.error;
+      await finishMfaStep(enrollmentFactorId, challenge.data.id, code, mfaEnrollForm, mfaEnrollMessage);
+      if (mfaEnrollMessage?.dataset.state === "error") return;
+      enrollmentFactorId = "";
+    } catch {
+      setMessage(mfaEnrollMessage, "Nie udało się uruchomić 2FA. Odśwież stronę i spróbuj ponownie.", "error");
+    }
+  });
+
+  mfaChallengeForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = new FormData(mfaChallengeForm).get("code");
+    if (!challengeFactorId || !pendingChallengeId) {
+      setMessage(mfaChallengeMessage, "Kod wygasł. Zaloguj się ponownie, aby otrzymać nowy kod.", "error");
+      return;
+    }
+    await finishMfaStep(challengeFactorId, pendingChallengeId, code, mfaChallengeForm, mfaChallengeMessage);
+  });
+
+  async function logOutFromMfa() {
+    await client.auth.signOut();
+    currentAdminId = null;
+    enrollmentFactorId = "";
+    challengeFactorId = "";
+    pendingChallengeId = "";
+    showView(loginView);
+    setConnection("online", "Połączono z Supabase");
+  }
+  document.querySelectorAll("[data-mfa-logout]").forEach((button) => button.addEventListener("click", logOutFromMfa));
 
   announcementForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
